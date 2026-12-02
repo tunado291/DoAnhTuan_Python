@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Notes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; color: #111; }
+    .wrap { max-width: 640px; margin: auto; background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; }
+    h1 { margin: 0; font-size: 22px; } .sub { font-size: 12px; color: #555; margin-bottom: 16px; }
+    label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; color: #444; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+    .err { color: #dc2626; font-size: 12px; margin-top: 4px; }
+    .add { width: 100%; margin-top: 14px; padding: 10px; background: #2563eb; color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+    .note { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .head { display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #dcfce7; color: #15803d; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .content { color: #555; font-size: 14px; margin: 8px 0; }
+    .del { background: #fee2e2; color: #dc2626; border: 0; border-radius: 8px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Simple Notes</h1>
+    <div class="sub">Notes Management</div>
+
+    <h3>Add New Note</h3>
+    <form method="post" action="{% url 'index' %}">
+      {% csrf_token %}
+      <label for="title">Title</label>
+      <input id="title" type="text" name="title" placeholder="Enter note title..." value="{{ title }}">
+      {% if errors.title %}<div class="err">{{ errors.title }}</div>{% endif %}
+
+      <label for="content">Content</label>
+      <textarea id="content" name="content" rows="3" placeholder="Enter note content...">{{ content }}</textarea>
+      {% if errors.content %}<div class="err">{{ errors.content }}</div>{% endif %}
+
+      <button type="submit" class="add">+ Add Note</button>
+    </form>
+
+    <hr>
+    <h3>Notes List ({{ notes|length }})</h3>
+    {% for note in notes %}
+      <div class="note">
+        <div class="head"><strong>{{ note.title }}</strong><span class="badge">Note {{ note.id }}</span></div>
+        <div class="content">{{ note.content }}</div>
+        <form method="post" action="{% url 'delete_note' note.id %}" class="right">
+          {% csrf_token %}
+          <button type="submit" class="del">Delete</button>
+        </form>
+      </div>
+    {% empty %}
+      <p>Chưa có ghi chú nào.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
